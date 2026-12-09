@@ -31,7 +31,6 @@ in
     homebrew = {
       enable = true;
       taps = [
-        "supabase/tap"
         {
           # Homebrew 6.0 enables HOMEBREW_REQUIRE_TAP_TRUST by default, which
           # refuses to load formulae from non-official taps during activation.
@@ -41,7 +40,6 @@ in
         }
       ];
       brews = [
-        "supabase"
         "krr"
       ];
       casks = [
@@ -50,7 +48,6 @@ in
         "spotify"
         "google-chrome"
         "dbeaver-community"
-        "postman"
         "microsoft-teams"
         "clockify"
         "slack"
