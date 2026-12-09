@@ -8,9 +8,9 @@ let
 
   # Conservative: read-only operations
   baseAllow = [
-    "Glob(*)"
-    "Grep(*)"
-    "Read(*)"
+    "Glob"
+    "Grep"
+    "Read"
     "Task(*)"
     "TodoWrite(*)"
     "Bash(git status:*)"
@@ -35,8 +35,6 @@ let
 
   # Standard: read + write, build, dev tools
   standardAllow = baseAllow ++ [
-    "Edit(*)"
-    "Write(*)"
     "Bash(git add:*)"
     "Bash(git commit:*)"
     "Bash(git worktree:*)"
