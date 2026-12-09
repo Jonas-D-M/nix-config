@@ -2,7 +2,7 @@
 # The shell: zsh with syntax highlighting and autosuggestions, plus starship,
 # zoxide (`cd` -> `z`), eza (`ls` -> `eza`) and fzf. Owns the shell aliases
 # (drb, hms, nix-cleanup, sail, git shorthands), keybindings, fnm init, and
-# session PATH additions (~/.krew/bin, ~/.local/bin, ~/bin).
+# session PATH additions (~/.krew/bin, ~/bin, and ~/.local/bin last).
 #
 # The config is split in two layers so Claude Code's shells (which set
 # $CLAUDECODE) get the environment but none of the interactive niceties:
@@ -72,8 +72,10 @@ in
       # EDITOR is owned by the vscode module.
     };
 
+    # ~/.local/bin is appended in initContent instead, so self-installers
+    # that drop binaries there (Claude Code's native installer) can't shadow
+    # Nix-managed packages.
     home.sessionPath = [
-      "$HOME/.local/bin"
       "$HOME/bin"
       "$HOME/.krew/bin"
     ]
@@ -92,9 +94,21 @@ in
       completionInit = "";
       history.ignoreDups = true;
       initContent = lib.mkMerge [
+        # Last on PATH, behind the Nix profiles. Drops any inherited entry
+        # first, since a parent shell's PATH may still have it in front.
+        (lib.mkOrder 400 ''
+          path=(''${path:#$HOME/.local/bin} $HOME/.local/bin)
+        '')
         ''
           # --- fnm (Fast Node Manager) ---
-          eval "$(fnm env --use-on-cd --shell zsh)"
+          # recursive, not the default "local": local only switches when the
+          # directory entered has a version file and never switches back, so
+          # a shell that passed through a project pinned to an old Node kept
+          # it everywhere after (and handed it to whatever was started from
+          # that shell). recursive re-resolves on every cd: nearest version
+          # file up the tree (~/.nvmrc for anything under home), else the
+          # fnm default.
+          eval "$(fnm env --use-on-cd --version-file-strategy recursive --shell zsh)"
         ''
         # Before fnm and direnv (order 1000), so the starship and zoxide
         # hooks register ahead of theirs, as Home Manager would order them.
