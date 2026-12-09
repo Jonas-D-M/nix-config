@@ -1,7 +1,7 @@
 # modules/home/claude-code/default.nix
 # Claude Code: the CLI plus LSP servers for its php/typescript plugins, and a
-# declarative ~/.claude: settings.json (statusline, hooks — git push guard,
-# worktree deps, finish sound — sandbox, permissions from ./permissions.nix,
+# declarative ~/.claude: settings.json (statusline, hooks — worktree deps,
+# finish sound — sandbox, permissions from ./permissions.nix,
 # plugins), the global CLAUDE.md, and the skills/commands/agents in this dir.
 # settings.json is made writable after activation so in-app changes don't
 # clobber it; see makeClaudeSettingsMutable below.
@@ -21,19 +21,6 @@ let
       "${lib.getExe' pkgs.pulseaudio "paplay"} /run/current-system/sw/share/sounds/freedesktop/stereo/complete.oga";
 
   worktreeDeps = pkgs.writeShellScript "worktree-deps" (builtins.readFile ./hooks/worktree-deps.sh);
-
-  gitPushGuard =
-    let
-      script = pkgs.writeShellApplication {
-        name = "git-push-guard";
-        runtimeInputs = [
-          pkgs.jq
-          pkgs.git
-        ];
-        text = builtins.readFile ./hooks/git-push-guard.sh;
-      };
-    in
-    "${script}/bin/git-push-guard";
 
   # Vendored, GSD-free statusline (model │ task │ dir │ context bar). Copied
   # into the Nix store so it survives removal of the GSD install under ~/.claude.
@@ -128,17 +115,6 @@ let
       command = statuslineScript;
     };
     hooks = {
-      PreToolUse = [
-        {
-          matcher = "Bash";
-          hooks = [
-            {
-              type = "command";
-              command = gitPushGuard;
-            }
-          ];
-        }
-      ];
       PostToolUse = [
         {
           matcher = "EnterWorktree";
