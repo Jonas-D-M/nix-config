@@ -56,6 +56,8 @@ in
       home.homeDirectory = lib.mkForce "/Users/${userName}";
       custom.services.colima.enable = true;
       custom.services.colima.sshAgent = true;
+      custom.services.colima.cpu = 4;
+      custom.services.colima.memory = 8;
       custom.claudeCode.enableDocker = true;
     };
 
