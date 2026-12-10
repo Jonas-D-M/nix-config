@@ -48,10 +48,16 @@ in
         "spotify"
         "google-chrome"
         "dbeaver-community"
-        "microsoft-teams"
+        {
+          name = "microsoft-teams";
+          greedy = true;
+        }
         "clockify"
         "slack"
-        "microsoft-outlook"
+        {
+          name = "microsoft-outlook";
+          greedy = true;
+        }
         "font-jetbrains-mono-nerd-font"
         "figma"
         "windows-app"
@@ -64,14 +70,25 @@ in
         "teamviewer"
       ]
       ++ lib.optionals cfg.microsoft-office.enable [
-        "microsoft-excel"
-        "microsoft-word"
-        "microsoft-powerpoint"
+        {
+          name = "microsoft-excel";
+          greedy = true;
+        }
+        {
+          name = "microsoft-word";
+          greedy = true;
+        }
+        {
+          name = "microsoft-powerpoint";
+          greedy = true;
+        }
       ];
       # On every `drb`: refresh definitions (autoUpdate), upgrade outdated
       # casks/brews (upgrade), and remove anything no longer listed (cleanup).
       # Casks marked auto_updates / version :latest are skipped by brew upgrade,
-      # so this won't fight apps that update themselves.
+      # so this won't fight apps that update themselves. The Microsoft casks are
+      # the exception: they rely on Microsoft AutoUpdate, which isn't installed,
+      # so they're marked greedy to let brew upgrade them instead.
       onActivation = {
         autoUpdate = true;
         upgrade = true;
